@@ -1,0 +1,10 @@
+{
+  "name": "movewell",
+  "version": "0.2.0",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
