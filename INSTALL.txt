@@ -1,4 +1,31 @@
-MoveWell • personal starter routine
-Open public/index.html on a computer for a local preview. To install on an iPhone, place the contents of public (including src) together at the root of a dedicated HTTPS static site. No build, database or API is required. Use a trusted host. Anyone with access can view the static exercise plan. Do not upload any journal exports, credentials or medical records.
-Open the site in Safari > Share > Add to Home Screen > Open as Web App > Add. Launch from the icon while online until Offline ready appears. Test in airplane mode. Keep the site available because iOS can clear cached data. Browser preview and installed app storage may differ. Export your journal regularly. Export is a readable backup, not an import function.
-For updates change the cache version in sw.js before redeploying. Close all app windows and reopen online.
+MoveWell
+
+Local preview
+Run node server.mjs from this folder and visit http://127.0.0.1:4173.
+The server listens on this computer’s loopback interface.
+
+iPhone installation
+Serve only the contents of public/ on a dedicated HTTPS static site. Keep
+the file layout, including src/, intact. The site needs no build, database
+or API. Serve sw.js with revalidation (Cache-Control: no-cache) and serve
+app.webmanifest as application/manifest+json. Keep the same HTTPS origin
+for updates so the app can find its journal.
+
+Open the site in Safari. Tap Share, Add to Home Screen, enable Open as Web
+App and tap Add. Launch from the icon while online and wait for Offline ready.
+Then enable airplane mode, close and reopen the app, and verify that the
+library and journal are available.
+
+Backup and restore
+Journal → Export backup downloads a private JSON file containing the
+journal, saved exercise steps and weekly plan. To restore, choose Restore
+from file, review the dates and any overlapping records, and select the
+weekly-plan checkbox if you want to restore the schedule too. Then confirm.
+Older journal-only backups still open. Download a summary from Journal to
+share the dates and entries selected by your filters.
+
+Updates
+Bump the version in sw.js when shipping changes. Close all app windows
+and reopen online so the new worker can activate. Check your journal and
+reopen in airplane mode after the update. Keep a recent backup because
+the browser may clear local data.

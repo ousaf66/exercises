@@ -1,14 +1,18 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "2";
+  cacheName = prefix + "5";
 const files = [
   "./",
   "./index.html",
   "./app.webmanifest",
   "./icon.png",
+  "./icon-192.png",
   "./src/style.css",
   "./src/moves.js",
   "./src/poses.js",
+  "./src/storage.js",
   "./src/progress.js",
+  "./src/planning.js",
+  "./src/journal.js",
   "./src/app.js",
 ];
 self.addEventListener("install", (event) =>

@@ -1,48 +1,38 @@
-function weekStrip(now = new Date()) {
-  const days = [];
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() - i,
-      12,
-    );
-    const stamp = day(date),
-      count = data[stamp]?.done?.length || 0;
-    days.push({
-      stamp,
-      count,
-      name: date.toLocaleDateString("en", { weekday: "short" }),
-    });
+function movementStatus(entry, id) {
+  if (entry.done.includes(id)) return "complete";
+  if (entry.skipped?.includes(id) || entry.counts?.[id]?.some((n) => n > 0)) return "partial";
+  return "";
+}
+
+function activityTotals(entry) {
+  const total = { complete: 0, partial: 0 };
+  if (!entry) return total;
+  for (let id = 0; id < moves.length; id++) {
+    const status = movementStatus(entry, id);
+    if (status) total[status]++;
   }
-  const total = days.reduce((n, d) => n + d.count, 0);
-  return (
-    '<section class="week"><div class=row><b>Last 7 days</b><small>' +
-    total +
-    (total === 1 ? " move" : " moves") +
-    " completed</small></div><div class=bars>" +
-    days
-      .map(
-        ({ stamp, count, name }) =>
-          '<div title="' +
-          stamp +
-          '"><span style="height:' +
-          (6 + count * 6) +
-          'px"></span><strong>' +
-          count +
-          "</strong>" +
-          name +
-          "</div>",
-      )
-      .join("") +
-    "</div></section>"
-  );
+  return total;
 }
-let reps = 0;
-function countRep(delta) {
-  reps = Math.max(0, reps + delta);
-  $("reps").textContent = reps;
-}
-function counter() {
-  return '<div class="row counter"><button aria-label="Subtract a repetition" onclick="countRep(-1)">−</button><div><strong id="reps" aria-live="polite">0</strong> reps counted</div><button aria-label="Add a repetition" onclick="countRep(1)">+</button></div>';
+
+function weekStrip(now = new Date(), length = 7) {
+  const days = Array.from({ length }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - length + i + 1, 12);
+    return { date, ...activityTotals(dayData[day(date)]) };
+  });
+  const total = days.reduce((sum, entry) =>
+    ({ complete: sum.complete + entry.complete, partial: sum.partial + entry.partial }),
+    { complete: 0, partial: 0 });
+  const numericDate = (date) => date.toLocaleDateString("en", { month: "short", day: "numeric" });
+  return `<section class="week panel">
+    <div class="section-heading"><h2>Last ${length} days</h2></div>
+    <p class="chart-summary"><span class="legend-complete"><b>${total.complete}</b> complete</span> <span class="legend-partial"><b>${total.partial}</b> partial</span></p>
+    <div class="bars ${length > 7 ? "dense" : ""}" aria-hidden="true">${days.map(({ date, complete, partial }, i) =>
+      `<div><div class="bar-track" title="${numericDate(date)} · ${complete} complete · ${partial} partial">
+        <span class="bar-partial" style="--value:${partial}"></span>
+        <span class="bar-complete" style="--value:${complete}"></span></div>
+        ${length === 7 || i === 0 || i === length - 1 ? `<small>${length === 7 ? date.toLocaleDateString("en", { weekday: "narrow" }) : date.getDate()}</small>` : ""}
+      </div>`).join("")}</div>
+    <details class="chart-detail"><summary>View daily totals</summary><ul>${days.map(({ date, complete, partial }) =>
+      `<li>${numericDate(date)} · ${complete} complete · ${partial} partial</li>`).join("")}</ul></details>
+  </section>`;
 }

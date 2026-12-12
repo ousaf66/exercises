@@ -67,3 +67,14 @@ const sessions = [
   ],
   labels = ["Leg control", "Arms & knees", "Steady movement"],
   schedule = [-1, 0, -1, 1, -1, 2, -1];
+
+const movementDetails = [
+  { area: "Knees & hips", equipment: "Chair", position: "Sit to stand", mistake: "Pushing through your left hand or letting your knees buckle." },
+  { area: "Feet & ankles", equipment: "Chair", position: "Seated", mistake: "Rolling to the outer edges of your feet or forcing an arch." },
+  { area: "Knees & hips", equipment: "Counter", position: "Standing", mistake: "Leaning sideways or snapping the standing knee backward." },
+  { area: "Elbows & forearms", equipment: "Chair & cushion", position: "Seated", mistake: "Moving your upper arm or forcing the elbow past a comfortable straight position." },
+  { area: "Elbows & forearms", equipment: "Towel & table", position: "Seated", mistake: "Moving your shoulder to turn your palm or forcing the rotation." },
+  { area: "Knees & hips", equipment: "Chair", position: "Seated", mistake: "Snapping the knee backward as you straighten your leg." },
+];
+
+const perSide = (id) => moves[id][2].includes("each side");
