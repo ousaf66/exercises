@@ -30,6 +30,10 @@ milestone status and release verification.
   (`EX`, all 19 rehab and 35 gym exercises, with gym equipment) over the same timeline, and draws it with WebGL.
   Phones without WebGL use the drawings.
 - `app.js` renders Today, navigation, and the exercise player.
+- `clips.js` lets you add your own video or photo to each exercise. It is stored only on the
+  device (IndexedDB), plays offline and is not part of journal backups.
+- `videos.js` lists one checked YouTube reference video per exercise (index = exercise ID),
+  linked from the player as "find a reference video".
 - `planning.js` renders the library and weekly planner.
 - `journal.js`, `progress.js`, and `storage.js` manage history, charts, and local persistence.
 - `sw.js` precaches the static app. Increment the version when shipping an update.

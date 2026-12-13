@@ -97,6 +97,7 @@ function go(p = 0) {
   $("app").focus?.({ preventScroll: true });
   if (p === 4 && motionAllowed()) playDemo();
   else if (p === 4 && window.Figure3D?.has(focusId)) drawStill();
+  if (p === 4) showClip(focusId);
 }
 
 function navigate(tab) {
@@ -722,7 +723,7 @@ function exercise() {
         <button id="playback" onclick="playDemo()">▶ Play demo</button>
         <button onclick="restartDemo()">↺ Restart</button>
       </div>
-      ${videoCard(id)}
+      ${clipCard(id)}
     </section>
     <div class="player-actions">
       ${shoulderReviewText([id])}
@@ -730,42 +731,6 @@ function exercise() {
     </div>
   </div>
   ${fromLibrary ? `${exerciseDetails(move)}<section class="browse-tracker"><h2>Doing it now?</h2>${tracker}</section>` : exerciseDetails(move)}`;
-}
-
-// A real-person reference video from YouTube. Only the thumbnail loads up front; the player
-// loads when tapped, from YouTube's privacy-enhanced (no-cookie) domain.
-function videoCard(id) {
-  const video = typeof videos !== "undefined" && videos[id];
-  if (!video) return "";
-  const [key, title, channel] = video.map(esc);
-  const search = encodeURIComponent(`${moves[id].name} proper form`);
-  return `<section class="video-card" aria-label="Real-person video">
-    <div class="video-frame" id="video-frame">
-      <button class="video-poster" onclick="playVideo()" aria-label="Play video: ${title}">
-        <img src="https://i.ytimg.com/vi/${key}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">
-        <span class="video-play" aria-hidden="true">▶</span>
-        <span class="video-label"><b>Watch a real person</b><small>${title}</small></span>
-      </button>
-    </div>
-    <p class="video-meta">${channel} · YouTube · needs internet ·
-      <a href="https://www.youtube.com/watch?v=${key}" target="_blank" rel="noopener">Open in YouTube</a> ·
-      <a href="https://www.youtube.com/results?search_query=${search}" target="_blank" rel="noopener">More videos</a></p>
-  </section>`;
-}
-
-function playVideo() {
-  const frame = $("video-frame");
-  const video = videos[focusId];
-  if (!frame || !video) return;
-  stopReplay();
-  updatePlaybackButton();
-  if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    frame.innerHTML = '<p class="video-offline">You are offline. The 3D demo above still works; the video needs internet.</p>';
-    return;
-  }
-  frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(video[0])}?autoplay=1&rel=0&playsinline=1&modestbranding=1"
-    title="${esc(video[1])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-    referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
 
 function manualStep(delta) {

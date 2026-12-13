@@ -1,5 +1,5 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "27";
+  cacheName = prefix + "28";
 const files = [
   "./",
   "./index.html",
@@ -16,6 +16,7 @@ const files = [
   "./src/planning.js",
   "./src/journal.js",
   "./src/app.js",
+  "./src/clips.js",
   "./src/figure3d.js",
   "./src/three.module.js",
   "./src/three.core.js",

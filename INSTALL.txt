@@ -24,6 +24,11 @@ weekly-plan checkbox if you want to restore the schedule too. Then confirm.
 Older journal-only backups still open. Download a summary from Journal to
 share the dates and entries selected by your filters.
 
+Your own clips
+Open an exercise and tap Add your clip or photo under the demo. Choose a
+video or photo, or film one. It is saved only on that phone, plays offline
+and is not included in backups, so keep the original in Photos.
+
 Updates
 Bump the version in sw.js when shipping changes. While online, the app
 always loads the newest files and refreshes its offline copy. If an old

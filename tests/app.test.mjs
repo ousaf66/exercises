@@ -559,16 +559,20 @@ test("paired sets persist independently and undo completion at two sets", () => 
   assert.equal(run("record().done.length"), 0);
   assert.equal(run("partialSets(record(),37)"), 2);
 });
-test("every exercise has a reference video that loads only on tap", () => {
+test("every exercise offers a personal offline clip and a reference video link", () => {
   const { run, nodes } = load();
   assert.equal(run("videos.length"), run("moves.length"));
+  run("openMove(0)");
+  assert.ok(!nodes.app.innerHTML.includes("clip-card"), "no clip card without IndexedDB");
+  run("globalThis.indexedDB = {}");
   for (let i = 0; i < run("moves.length"); i++) {
     const [id, title, channel] = run(`videos[${i}]`);
     assert.match(id, /^[\w-]{11}$/);
     assert.ok(title && channel);
     run(`openMove(${i})`);
     const html = nodes.app.innerHTML;
+    assert.ok(html.includes("Add your clip or photo"));
     assert.ok(html.includes(`youtube.com/watch?v=${id}`));
-    assert.ok(!html.includes("<iframe"), "player must not load before a tap");
+    assert.ok(!html.includes("<iframe"), "nothing streams from YouTube inside the app");
   }
 });
