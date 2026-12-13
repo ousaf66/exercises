@@ -1,6 +1,13 @@
+function partialSets(entry, id) {
+  for (const [pair, sets] of Object.entries(entry.pairSets || {})) {
+    if (pair.split("-").includes(String(id))) return sets;
+  }
+  return 0;
+}
+
 function movementStatus(entry, id) {
   if (entry.done.includes(id)) return "complete";
-  if (entry.skipped?.includes(id) || entry.counts?.[id]?.some((n) => n > 0)) return "partial";
+  if (partialSets(entry, id) || entry.skipped?.includes(id) || entry.counts?.[id]?.some((n) => n > 0)) return "partial";
   return "";
 }
 

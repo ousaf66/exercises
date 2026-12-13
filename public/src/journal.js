@@ -18,11 +18,12 @@ function journalField(id) {
 }
 
 function activity(r, idFilter = "", statusFilter = "") {
-  return moves.flatMap(([name], id) => {
+  return moves.flatMap(({ name }, id) => {
     const status = movementStatus(r, id);
     if (!status || (idFilter !== "" && +idFilter !== id) || (statusFilter && statusFilter !== status)) return [];
     const label = status === "complete" ? "✓ " : r.skipped?.includes(id) ? "Skipped · " : "In progress · ";
-    return [label + name + (r.counts?.[id]?.some(Boolean) ? " · " + totals(r, id) : "")];
+    const sets = status === "partial" && partialSets(r, id);
+    return [label + name + (sets ? ` · ${sets}/3 sets` : "") + (r.counts?.[id]?.some(Boolean) ? " · " + totals(r, id) : "")];
   });
 }
 
@@ -105,7 +106,7 @@ function journal() {
     <div class="filter-grid history-filters">
       ${historyFilter("range", "Dates", [["7", "Last 7 days"], ["30", "Last 30 days"]], "All dates")}
       ${historyFilter("status", "Activity", [["complete", "Completed"], ["partial", "Partial or skipped"], ["check-in", "Check-ins"]], "All activity")}
-      ${historyFilter("move", "Exercise", moves.map(([name], id) => [String(id), name]), "All exercises")}
+      ${historyFilter("move", "Exercise", moves.map(({ name }, id) => [String(id), name]), "All exercises")}
     </div><div id="history-results" aria-live="polite">${renderHistory()}</div>
   </section>`;
 }
@@ -169,7 +170,7 @@ function importPreview(backup, restorePlan = false) {
   const planPreview = week === undefined ? "" : `<details>
     <summary>${week === null ? "Starter schedule" : "Custom weekly plan"}</summary>
     <ul>${weekOrder.map((i) => `<li><b>${weekdays[i]}</b> · ${(week || defaultWeek)[i]
-      .map((id) => moves[id][0]).join(" · ") || "Recovery"}</li>`).join("")}</ul></details>
+      .map((id) => moves[id].name).join(" · ") || "Recovery"}</li>`).join("")}</ul></details>
     <label class="import-choice"><input type="checkbox" id="import-plan" ${restorePlan ? "checked" : ""}> Restore the backup’s weekly plan</label>`;
   return `<div class="restore-preview">${datePreview}${planPreview}
     <div class="backup-actions"><button onclick="cancelImport()">Cancel</button>

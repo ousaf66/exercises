@@ -1,5 +1,5 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "5";
+  cacheName = prefix + "26";
 const files = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const files = [
   "./icon.png",
   "./icon-192.png",
   "./src/style.css",
+  ...Array.from({ length: 35 }, (_, i) => `./src/demo-${19 + i}.webp`),
   "./src/moves.js",
   "./src/poses.js",
   "./src/storage.js",
@@ -14,9 +15,12 @@ const files = [
   "./src/planning.js",
   "./src/journal.js",
   "./src/app.js",
+  "./src/figure3d.js",
+  "./src/three.module.js",
+  "./src/three.core.js",
 ];
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(files))),
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(files)).then(() => self.skipWaiting())),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(
@@ -40,10 +44,15 @@ self.addEventListener("fetch", (event) => {
     )
   )
     return;
+  // Network first so updates show up straight away; the cached copy keeps the app working offline.
   event.respondWith(
-    caches
-      .open(cacheName)
-      .then((cache) => cache.match(event.request))
-      .then((hit) => hit || fetch(event.request)),
+    caches.open(cacheName).then((cache) =>
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok) cache.put(event.request, response.clone());
+          return response;
+        })
+        .catch(() => cache.match(event.request).then((hit) => hit || Response.error())),
+    ),
   );
 });

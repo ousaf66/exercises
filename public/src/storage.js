@@ -9,6 +9,8 @@ const day = (d = new Date()) => [
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const validMove = (id) => Number.isInteger(id) && id >= 0 && id < moves.length;
 const unique = (items) => [...new Set(items)];
+const maxDayMoves = 6;
+const validSession = (id) => id === -1 || id === 3 || Boolean(sessions[id]);
 const validList = (items) => Array.isArray(items) && items.every(validMove);
 const symptomOptions = {
   pain: Array.from({ length: 11 }, (_, i) => String(i)),
@@ -26,6 +28,18 @@ function validateJournal(raw) {
       throw Error("Invalid journal date or exercise list.");
     }
     const record = { done: unique(entry.done ?? []) };
+    if ("pairSets" in entry) {
+      if (!isObject(entry.pairSets)) throw Error("Invalid pair sets.");
+      record.pairSets = {};
+      for (const [pair, sets] of Object.entries(entry.pairSets)) {
+        const ids = pair.split("-").map(Number);
+        if (ids.length !== 2 || ids.join("-") !== pair || ids[0] === ids[1] ||
+            !ids.every(id => validMove(id) && moves[id].gym) || ![1, 2].includes(sets)) {
+          throw Error("Invalid pair sets.");
+        }
+        record.pairSets[pair] = sets;
+      }
+    }
     if ("counts" in entry) {
       if (!isObject(entry.counts)) throw Error("Invalid repetition counts.");
       record.counts = {};
@@ -39,11 +53,11 @@ function validateJournal(raw) {
       }
     }
     if ("session" in entry) {
-      if (![-1, 0, 1, 2, 3].includes(entry.session)) throw Error("Invalid session.");
+      if (!validSession(entry.session)) throw Error("Invalid session.");
       record.session = entry.session;
     }
     if ("routine" in entry) {
-      if (!validList(entry.routine) || entry.routine.length > 3) throw Error("Invalid routine.");
+      if (!validList(entry.routine) || entry.routine.length > maxDayMoves) throw Error("Invalid routine.");
       record.routine = unique(entry.routine);
     }
     if (record.session === 3 && !record.routine?.length) throw Error("Missing custom routine.");
@@ -117,14 +131,13 @@ function saveJournal(next = dayData, restore = false) {
 }
 
 const defaultWeek = schedule.map((id) => [...(sessions[id] || [])]);
-const hasAdjacentSessions = (week) => week.some(
-  (items, index) => items.length && week[(index + 1) % week.length].length,
-);
+// Older saved weeks (one exercise day at a time, up to three moves) remain valid.
+const needsRecovery = (week) => week.filter((items) => !items.length).length < 2;
 
 function validateWeek(week) {
   if (!Array.isArray(week) || week.length !== 7 ||
-      !week.every((items) => validList(items) && items.length <= 3 && unique(items).length === items.length) ||
-      hasAdjacentSessions(week)) {
+      !week.every((items) => validList(items) && items.length <= maxDayMoves && unique(items).length === items.length) ||
+      needsRecovery(week)) {
     throw Error("Invalid weekly plan.");
   }
   return week;

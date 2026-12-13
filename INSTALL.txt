@@ -25,7 +25,8 @@ Older journal-only backups still open. Download a summary from Journal to
 share the dates and entries selected by your filters.
 
 Updates
-Bump the version in sw.js when shipping changes. Close all app windows
-and reopen online so the new worker can activate. Check your journal and
-reopen in airplane mode after the update. Keep a recent backup because
+Bump the version in sw.js when shipping changes. While online, the app
+always loads the newest files and refreshes its offline copy. If an old
+version still shows, reload once more. Check your journal and reopen in
+airplane mode after the update. Keep a recent backup because
 the browser may clear local data.
