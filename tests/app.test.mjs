@@ -576,3 +576,17 @@ test("every exercise offers a personal offline clip and a reference video link",
     assert.ok(!html.includes("<iframe"), "nothing streams from YouTube inside the app");
   }
 });
+test("every exercise shows three bundled key-position photos that are cached offline", () => {
+  const { run, nodes } = load();
+  const sw = read("sw.js");
+  assert.equal(run("positionAngles.length"), run("moves.length"));
+  for (let i = 0; i < run("moves.length"); i++) {
+    run(`openMove(${i})`);
+    for (const shot of ["start", "finish", "finish-alt"]) {
+      const path = `src/positions/${i}-${shot}.webp`;
+      assert.ok(nodes.app.innerHTML.includes(path));
+      assert.ok(read(path).length > 1000);
+    }
+  }
+  assert.ok(sw.includes("./src/positions/${i}-${shot}.webp"));
+});

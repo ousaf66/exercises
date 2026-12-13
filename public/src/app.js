@@ -723,13 +723,16 @@ function exercise() {
         <button id="playback" onclick="playDemo()">▶ Play demo</button>
         <button onclick="restartDemo()">↺ Restart</button>
       </div>
+      ${positionsCard(id)}
       ${clipCard(id)}
+      ${referenceCard(id)}
     </section>
     <div class="player-actions">
       ${shoulderReviewText([id])}
       ${fromLibrary ? "" : tracker}
     </div>
   </div>
+  <dialog id="position-zoom" onclick="this.close()"><img alt=""><p></p></dialog>
   ${fromLibrary ? `${exerciseDetails(move)}<section class="browse-tracker"><h2>Doing it now?</h2>${tracker}</section>` : exerciseDetails(move)}`;
 }
 

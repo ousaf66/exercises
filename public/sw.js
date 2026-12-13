@@ -1,5 +1,6 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "28";
+  cacheName = prefix + "29",
+  thumbs = "movewell-thumbs";
 const files = [
   "./",
   "./index.html",
@@ -8,6 +9,7 @@ const files = [
   "./icon-192.png",
   "./src/style.css",
   ...Array.from({ length: 35 }, (_, i) => `./src/demo-${19 + i}.webp`),
+  ...Array.from({ length: 54 }, (_, i) => ["start", "finish", "finish-alt"].map((shot) => `./src/positions/${i}-${shot}.webp`)).flat(),
   "./src/moves.js",
   "./src/videos.js",
   "./src/poses.js",
@@ -39,6 +41,15 @@ self.addEventListener("activate", (event) =>
   ),
 );
 self.addEventListener("fetch", (event) => {
+  // Reference-video thumbnails: keep each one once seen, so it still shows offline.
+  if (event.request.method === "GET" && new URL(event.request.url).hostname === "i.ytimg.com") {
+    event.respondWith(caches.open(thumbs).then((cache) => cache.match(event.request).then((hit) =>
+      hit || fetch(event.request).then((response) => {
+        cache.put(event.request, response.clone());
+        return response;
+      }))));
+    return;
+  }
   if (
     event.request.method !== "GET" ||
     !files.some(

@@ -1316,7 +1316,7 @@ function createStage() {
 
 const pointOn = (name, offset) => stage.person[name].localToWorld(new Vector3(...offset));
 
-const viewpoints = { side: [1, 0, 0], front: [0, 0, 1], overhead: [0, 1, 0.001] };
+const viewpoints = { side: [1, 0, 0], front: [0, 0, 1], overhead: [0, 1, 0.001], left: [-1, 0, 0], back: [0, 0, -1] };
 
 // Use world coordinates, so rotating the camera never changes the measured angle.
 function modelAngle(ex) {

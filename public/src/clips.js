@@ -24,14 +24,55 @@ const clipStore = (() => {
 })();
 
 const maxClipBytes = 300 * 1024 * 1024;
+
+// Key positions: stills rendered from the app's own 3D model (src/positions), bundled so they work offline.
+// The third photo shows the finish from the clearest second angle, listed here by exercise ID.
+const positionAngles = ["front", "front", "back", "front", "left", "front", "front", "back", "back", "back", "front", "back",
+  "left", "left", "left", "back", "front", "left", "left", "front", "front", "left", "front", "back", "left", "back", "left",
+  "left", "front", "left", "back", "front", "front", "front", "front", "front", "back", "front", "front", "front", "front",
+  "back", "back", "left", "front", "front", "left", "front", "front", "front", "left", "left", "left", "left"];
+const angleNames = { front: "front view", side: "side view", left: "other side", back: "from behind" };
+
+function positionsCard(id) {
+  if (!positionAngles[id]) return "";
+  const name = esc(moves[id].name);
+  const shots = [["start", "Start"], ["finish", "Finish"], ["finish-alt", `Finish · ${angleNames[positionAngles[id]]}`]];
+  return `<section class="positions-card" aria-label="Key positions">
+    <h2 class="media-title">Key positions</h2>
+    <div class="positions-row">${shots.map(([file, label]) => `
+      <button class="position-shot" onclick="zoomPosition(this)">
+        <img src="src/positions/${id}-${file}.webp" alt="${name}: ${label}" loading="lazy" width="600" height="600">
+        <span>${label}</span>
+      </button>`).join("")}
+    </div>
+  </section>`;
+}
+
+function zoomPosition(button) {
+  const img = button.querySelector("img");
+  let zoom = $("position-zoom");
+  if (!zoom?.showModal) return;
+  zoom.querySelector("img").src = img.src;
+  zoom.querySelector("img").alt = img.alt;
+  zoom.querySelector("p").textContent = button.querySelector("span").textContent;
+  zoom.showModal();
+}
+
+// The checked YouTube reference video for each exercise: its thumbnail opens it in YouTube.
+// The service worker keeps thumbnails once seen, so they still show offline.
+function referenceCard(id) {
+  const video = typeof videos !== "undefined" && videos[id];
+  if (!video) return "";
+  const [key, title, channel] = video.map(esc);
+  return `<a class="reference-card" href="https://www.youtube.com/watch?v=${key}" target="_blank" rel="noopener">
+    <img src="https://i.ytimg.com/vi/${key}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180" onerror="this.remove()">
+    <span><b>Reference video ↗</b><small>${title}</small><small>${channel} · opens YouTube</small></span>
+  </a>`;
+}
 let clipUrl = null;
 
 function clipCard(id) {
   if (!clipStore.available()) return "";
-  const reference = typeof videos !== "undefined" && videos[id];
-  const find = reference
-    ? `<a href="https://www.youtube.com/watch?v=${esc(reference[0])}" target="_blank" rel="noopener">find a reference video</a>`
-    : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(moves[id].name + " exercise")}" target="_blank" rel="noopener">find a reference video</a>`;
   return `<section class="clip-card" aria-label="Your clip">
     <div class="clip-frame" id="clip-frame" hidden></div>
     <div class="clip-actions">
@@ -39,7 +80,7 @@ function clipCard(id) {
         <input type="file" accept="video/*,image/*" onchange="addClip(this)"></label>
       <button id="clip-remove" hidden onclick="removeClip()">Remove</button>
     </div>
-    <p class="clip-meta" id="clip-meta">Saved only on this phone and plays offline. Best: ask your physio to film you doing it right. Or ${find}.</p>
+    <p class="clip-meta" id="clip-meta">Your own video or photo, saved only on this phone. Plays offline. Best: ask your physio to film you doing it right.</p>
   </section>`;
 }
 
