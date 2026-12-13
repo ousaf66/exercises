@@ -25,39 +25,6 @@ const clipStore = (() => {
 
 const maxClipBytes = 300 * 1024 * 1024;
 
-// Key positions: stills rendered from the app's own 3D model (src/positions), bundled so they work offline.
-// The third photo shows the finish from the clearest second angle, listed here by exercise ID.
-const positionAngles = ["front", "front", "back", "front", "left", "front", "front", "back", "back", "back", "front", "back",
-  "left", "left", "left", "back", "front", "left", "left", "front", "front", "left", "front", "back", "left", "back", "left",
-  "left", "front", "left", "back", "front", "front", "front", "front", "front", "back", "front", "front", "front", "front",
-  "back", "back", "left", "front", "front", "left", "front", "front", "front", "left", "left", "left", "left"];
-const angleNames = { front: "front view", side: "side view", left: "other side", back: "from behind" };
-
-function positionsCard(id) {
-  if (!positionAngles[id]) return "";
-  const name = esc(moves[id].name);
-  const shots = [["start", "Start"], ["finish", "Finish"], ["finish-alt", `Finish · ${angleNames[positionAngles[id]]}`]];
-  return `<section class="positions-card" aria-label="Key positions">
-    <h2 class="media-title">Key positions</h2>
-    <div class="positions-row">${shots.map(([file, label]) => `
-      <button class="position-shot" onclick="zoomPosition(this)">
-        <img src="src/positions/${id}-${file}.webp" alt="${name}: ${label}" loading="lazy" width="600" height="600">
-        <span>${label}</span>
-      </button>`).join("")}
-    </div>
-  </section>`;
-}
-
-function zoomPosition(button) {
-  const img = button.querySelector("img");
-  let zoom = $("position-zoom");
-  if (!zoom?.showModal) return;
-  zoom.querySelector("img").src = img.src;
-  zoom.querySelector("img").alt = img.alt;
-  zoom.querySelector("p").textContent = button.querySelector("span").textContent;
-  zoom.showModal();
-}
-
 // The checked YouTube reference video for each exercise: its thumbnail opens it in YouTube.
 // The service worker keeps thumbnails once seen, so they still show offline.
 function referenceCard(id) {

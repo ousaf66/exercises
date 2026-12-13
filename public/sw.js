@@ -1,5 +1,5 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "29",
+  cacheName = prefix + "30",
   thumbs = "movewell-thumbs";
 const files = [
   "./",
@@ -9,7 +9,6 @@ const files = [
   "./icon-192.png",
   "./src/style.css",
   ...Array.from({ length: 35 }, (_, i) => `./src/demo-${19 + i}.webp`),
-  ...Array.from({ length: 54 }, (_, i) => ["start", "finish", "finish-alt"].map((shot) => `./src/positions/${i}-${shot}.webp`)).flat(),
   "./src/moves.js",
   "./src/videos.js",
   "./src/poses.js",

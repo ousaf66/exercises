@@ -14,7 +14,7 @@ createServer(async (req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   const file = path === "/" ? "/index.html" : path;
   try {
-    if (!/^\/(src\/(positions\/)?)?[\w.-]+$/.test(file) || !types[extname(file)])
+    if (!/^\/(src\/)?[\w.-]+$/.test(file) || !types[extname(file)])
       throw Error();
     const body = await readFile(new URL("./public" + file, import.meta.url));
     res
