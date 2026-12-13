@@ -559,3 +559,16 @@ test("paired sets persist independently and undo completion at two sets", () => 
   assert.equal(run("record().done.length"), 0);
   assert.equal(run("partialSets(record(),37)"), 2);
 });
+test("every exercise has a reference video that loads only on tap", () => {
+  const { run, nodes } = load();
+  assert.equal(run("videos.length"), run("moves.length"));
+  for (let i = 0; i < run("moves.length"); i++) {
+    const [id, title, channel] = run(`videos[${i}]`);
+    assert.match(id, /^[\w-]{11}$/);
+    assert.ok(title && channel);
+    run(`openMove(${i})`);
+    const html = nodes.app.innerHTML;
+    assert.ok(html.includes(`youtube.com/watch?v=${id}`));
+    assert.ok(!html.includes("<iframe"), "player must not load before a tap");
+  }
+});

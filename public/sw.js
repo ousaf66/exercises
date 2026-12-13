@@ -1,5 +1,5 @@
 const prefix = "movewell-v",
-  cacheName = prefix + "26";
+  cacheName = prefix + "27";
 const files = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const files = [
   "./src/style.css",
   ...Array.from({ length: 35 }, (_, i) => `./src/demo-${19 + i}.webp`),
   "./src/moves.js",
+  "./src/videos.js",
   "./src/poses.js",
   "./src/storage.js",
   "./src/progress.js",
